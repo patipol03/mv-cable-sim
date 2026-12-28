@@ -538,7 +538,7 @@
               <span id="screenModeLabel" class="text-amber">50 Hz AC</span>
             </div>
             <div class="flex items-center gap-3">
-              <span id="screenTimeLabel">T = 0.0 s</span>
+              <span id="screenTimeLabel">T = 0.0 s (sim)</span>
               <span id="screenVoltLive" class="text-amber font-bold">V: 0.0 kV</span>
               <span id="screenVpLive" class="text-emerald font-bold">Vp: +28.3 kV</span>
               <span id="screenCurrLive" class="text-fuchsia font-bold">I: 0.00 A</span>
@@ -1038,7 +1038,7 @@
           ctx.fillStyle = '#f87171'; ctx.fillText('-' + fmt(Math.abs(pNeg), 1), padL + pw + 6, midY + 12);
           ctx.restore();
 
-          txt('screenTimeLabel', 'T = ' + fmt(sim.sec, 1) + ' s');
+          txt('screenTimeLabel', 'T = ' + fmt(sim.sec, 1) + ' s' + (sim.freq === 0.1 ? ' (5x)' : ''));
           txt('screenVoltLive', 'V: ' + (vInst >= 0 ? '+' : '-') + fmt(Math.abs(vInst), 1) + ' kV');
           txt('screenVpLive', 'Vp: ' + sPeakStr);
           txt('screenCurrLive', m.It >= 1 ? 'I: ' + fmt(itInst, 2) + ' A' : 'I: ' + fmt(itInst * 1000, 2) + ' mA');
@@ -1343,8 +1343,11 @@
           sim.lastTs = ts;
           if (sim.playing) {
             var visualOmega = sim.freq === 50 ? 16.0 : 3.2;
-            sim.phase += visualOmega * sim.speed * dt;
-            sim.sec += dt * sim.speed;
+            var dPhase = visualOmega * sim.speed * dt;
+            sim.phase += dPhase;
+            // Sync displayed time to exact cycle period (0.1 Hz => 10.0 s per 2*PI rad)
+            var cyclePeriod = 1 / sim.freq;
+            sim.sec += (dPhase / (2 * Math.PI)) * cyclePeriod;
             var vd = Math.min(Math.PI * 0.35, sim.td * 18);
             sim.hist.push({ v: Math.sin(sim.phase), ic: Math.cos(sim.phase), it: Math.cos(sim.phase - vd) });
             if (sim.hist.length > sim.maxSamples) sim.hist.shift();
@@ -1368,8 +1371,8 @@
 
       function bind() {
         var on = function (id, ev, fn) { var e = el(id); if (e) e.addEventListener(ev, fn); };
-        on('btn50Hz', 'click', function () { sim.freq = 50; seedHist(); updateUI(); });
-        on('btn01Hz', 'click', function () { sim.freq = 0.1; seedHist(); updateUI(); });
+        on('btn50Hz', 'click', function () { sim.freq = 50; sim.phase = 0; sim.sec = 0; seedHist(); updateUI(); });
+        on('btn01Hz', 'click', function () { sim.freq = 0.1; sim.phase = 0; sim.sec = 0; seedHist(); updateUI(); });
         on('btnPlayPause', 'click', function () {
           sim.playing = !sim.playing;
           txt('btnPlayPause', sim.playing ? 'หยุดชั่วคราว' : 'เล่นต่อ');
