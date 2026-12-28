@@ -898,8 +898,9 @@
       function seedHist() {
         sim.hist = [];
         var vd = Math.min(Math.PI * 0.35, sim.td * 18);
+        var stepTheta = sim.freq === 50 ? 0.14 : 0.09;
         for (var i = sim.maxSamples; i > 0; i--) {
-          var th = sim.phase - i * 0.055;
+          var th = sim.phase - i * stepTheta;
           sim.hist.push({ v: Math.sin(th), ic: Math.cos(th), it: Math.cos(th - vd) });
         }
       }
@@ -1341,7 +1342,8 @@
           var dt = Math.min(0.05, Math.max(0, (ts - sim.lastTs) / 1000));
           sim.lastTs = ts;
           if (sim.playing) {
-            sim.phase += (sim.freq === 50 ? 6.5 : 0.75) * sim.speed * dt;
+            var visualOmega = sim.freq === 50 ? 16.0 : 3.2;
+            sim.phase += visualOmega * sim.speed * dt;
             sim.sec += dt * sim.speed;
             var vd = Math.min(Math.PI * 0.35, sim.td * 18);
             sim.hist.push({ v: Math.sin(sim.phase), ic: Math.cos(sim.phase), it: Math.cos(sim.phase - vd) });
@@ -1366,8 +1368,8 @@
 
       function bind() {
         var on = function (id, ev, fn) { var e = el(id); if (e) e.addEventListener(ev, fn); };
-        on('btn50Hz', 'click', function () { sim.freq = 50; updateUI(); });
-        on('btn01Hz', 'click', function () { sim.freq = 0.1; updateUI(); });
+        on('btn50Hz', 'click', function () { sim.freq = 50; seedHist(); updateUI(); });
+        on('btn01Hz', 'click', function () { sim.freq = 0.1; seedHist(); updateUI(); });
         on('btnPlayPause', 'click', function () {
           sim.playing = !sim.playing;
           txt('btnPlayPause', sim.playing ? 'หยุดชั่วคราว' : 'เล่นต่อ');
