@@ -898,7 +898,7 @@
       function seedHist() {
         sim.hist = [];
         var vd = Math.min(Math.PI * 0.35, sim.td * 18);
-        var stepTheta = sim.freq === 50 ? 0.14 : 0.09;
+        var stepTheta = sim.freq === 50 ? 0.14 : 0.045;
         for (var i = sim.maxSamples; i > 0; i--) {
           var th = sim.phase - i * stepTheta;
           sim.hist.push({ v: Math.sin(th), ic: Math.cos(th), it: Math.cos(th - vd) });
@@ -1038,7 +1038,7 @@
           ctx.fillStyle = '#f87171'; ctx.fillText('-' + fmt(Math.abs(pNeg), 1), padL + pw + 6, midY + 12);
           ctx.restore();
 
-          txt('screenTimeLabel', 'T = ' + fmt(sim.sec, 1) + ' s' + (sim.freq === 0.1 ? ' (5x)' : ''));
+          txt('screenTimeLabel', 'T = ' + fmt(sim.sec, 1) + ' s' + (sim.freq === 0.1 ? ' (1:1)' : ''));
           txt('screenVoltLive', 'V: ' + (vInst >= 0 ? '+' : '-') + fmt(Math.abs(vInst), 1) + ' kV');
           txt('screenVpLive', 'Vp: ' + sPeakStr);
           txt('screenCurrLive', m.It >= 1 ? 'I: ' + fmt(itInst, 2) + ' A' : 'I: ' + fmt(itInst * 1000, 2) + ' mA');
@@ -1342,7 +1342,7 @@
           var dt = Math.min(0.05, Math.max(0, (ts - sim.lastTs) / 1000));
           sim.lastTs = ts;
           if (sim.playing) {
-            var visualOmega = sim.freq === 50 ? 16.0 : 3.2;
+            var visualOmega = sim.freq === 50 ? 16.0 : 0.63;
             var dPhase = visualOmega * sim.speed * dt;
             sim.phase += dPhase;
             // Sync displayed time to exact cycle period (0.1 Hz => 10.0 s per 2*PI rad)
